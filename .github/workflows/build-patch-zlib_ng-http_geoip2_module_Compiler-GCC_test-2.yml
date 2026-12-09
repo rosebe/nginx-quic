@@ -52,6 +52,12 @@ on:
         type: boolean
         default: false
       
+      Set_TAG_NAME:
+        description: 'Click here to Set TAG_NAME format to Version.unix(s) timestamp.'
+        required: false
+        type: boolean
+        default: false
+        
       Upload_Binaries_To_Release:
         description: 'Click here to upload binaries to release'
         required: false
@@ -1540,8 +1546,36 @@ jobs:
       # Setting an environment variable
       # https://docs.github.com/en/actions/reference/workflow-commands-for-github-actions
 
+      
+      - name: Set TAG_NAME format to Version.unix(s) timestamp
+        id: step_1
+        if: github.event.inputs.Set_TAG_NAME == 'true'
+        shell: bash
+        run: |
+          echo "TAG_NAME=v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"').$(date +%s)" >> $GITHUB_ENV
+          
+          #echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} with-zlib-ng and ngx_http_geoip2_module Compiler-GCC arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
+          echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} Compiler-GCC arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
+         
+          echo "RELEASE_NAME=nginx-quic v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"')" >> $GITHUB_ENV
+          
+          echo "TAG_NAME: "
+          echo "${{ env.TAG_NAME }}"
+          echo ""
+          echo "RELEASE_NAME: "
+          echo "${{ env.RELEASE_NAME }}"
+          echo ""
+          echo "GITHUB_WORKFLOW is:" $GITHUB_WORKFLOW
+          echo ""
+          echo "GITHUB_ENV 1: "$GITHUB_ENV
+          echo "GITHUB_ENV 2: ${GITHUB_ENV} "
+          
+          echo "TAG_NAME: ${TAG_NAME} "
+                  
+          
       - name: Set variables
-        id: step_one
+        id: step_2
+        if: github.event.inputs.Set_TAG_NAME == 'false'
         shell: bash
         run: |
           #echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} with-zlib-ng and ngx_http_geoip2_module Compiler-GCC arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
@@ -1558,10 +1592,10 @@ jobs:
           echo "GITHUB_WORKFLOW is:" $GITHUB_WORKFLOW
           echo ""
           echo "GITHUB_ENV 1: "$GITHUB_ENV
-          echo "GITHUB_ENV 2: ${GITHUB_ENV} "       
+          echo "GITHUB_ENV 2: ${GITHUB_ENV} "        
                   
       - name: Use variables
-        id: step_two
+        id: step_3
         shell: bash
         run: |
           echo "ASSET_NAME: "
