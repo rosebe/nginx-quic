@@ -1666,7 +1666,7 @@ jobs:
 
       - name: Set TAG_NAME format to Version.unix(s) timestamp
         id: step_1
-        if: github.event.inputs.Set_TAG_NAME == 'true'
+        if: always() && steps.arbitrate.outputs.IS_WINNER == 'true' && github.event.inputs.Set_TAG_NAME == 'true'
         shell: bash
         run: |
           #echo "TAG_NAME=v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"').$(date +%s)" >> $GITHUB_ENV
@@ -1692,7 +1692,7 @@ jobs:
       
       - name: Set variables
         id: step_2
-        if: github.event.inputs.Set_TAG_NAME == 'false'
+        if: always() && steps.arbitrate.outputs.IS_WINNER == 'true' && github.event.inputs.Set_TAG_NAME == 'false'
         shell: bash
         run: |
           #echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} with-zlib-ng and ngx_http_geoip2_module Compiler-musl-gcc arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
@@ -1713,6 +1713,7 @@ jobs:
       
       - name: Use variables
         id: step_3
+        if: steps.arbitrate.outputs.IS_WINNER == 'true'
         shell: bash
         run: |
           echo "ASSET_NAME: "
