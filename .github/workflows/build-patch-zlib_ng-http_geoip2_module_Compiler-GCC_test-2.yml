@@ -1552,8 +1552,9 @@ jobs:
         if: github.event.inputs.Set_TAG_NAME == 'true'
         shell: bash
         run: |
-          echo "TAG_NAME=v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"').$(date +%s)" >> $GITHUB_ENV
-          
+          #echo "TAG_NAME=v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"').$(date +%s)" >> $GITHUB_ENV
+          echo "TAG_NAME=v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"').$(date -d "$(date +%Y-%m-%d)" +%s)" >> $GITHUB_ENV
+
           #echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} with-zlib-ng and ngx_http_geoip2_module Compiler-GCC arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
           echo "ASSET_NAME=nginx-quic-static v$(grep "#define NGINX_VERSION" ${{ github.workspace }}/nginx/src/core/nginx.h | awk '{print $3}' | tr -d '"') ${{ env.Commit_ID }} Compiler-GCC arch-${{ env.OPTIMIZED_MARCH }} flags${{ env.OPTIMIZED_FLAGS }} test build on ${{ env.nginx_build_time }}" >> $GITHUB_ENV
          
