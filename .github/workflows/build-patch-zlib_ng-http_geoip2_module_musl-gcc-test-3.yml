@@ -1018,6 +1018,10 @@ jobs:
 
           export ZSTD_INC="../zstd/installed/include"
           export ZSTD_LIB="../zstd/installed/lib"
+          
+          # 兼容 zstd-nginx-module 探测脚本的额外链接参数
+          export NGX_LD_OPT="-lpthread"
+          
           # ========================================================
           
           # 高级分块与循环展开优化
@@ -1040,6 +1044,9 @@ jobs:
           # 如果提前注入为 yes，它会直接跳过运行测试程序的步骤，认为该特征完全可用，从而完美闭环。
           #export ngx_res_ZStandard_static_library=yes
           #export ngx_res_ZStandard_dynamic_library=yes
+          
+          # 让 zstd-nginx-module 探测静态库时带上 -lpthread，避免静态链接探测失败
+          sed -i 's/-lzstd/-lzstd -lpthread/g' ../zstd-nginx-module/config
           
           ./auto/configure \
             --with-cc=musl-gcc \
