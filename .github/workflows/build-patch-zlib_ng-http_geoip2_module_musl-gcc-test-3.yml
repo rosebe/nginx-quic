@@ -734,7 +734,6 @@ jobs:
           ls -lh "${BROTLI_LIB}/"
           echo "📂 头文件列表（必须在 brotli 子目录下）："
           ls -lh "${BROTLI_INC}/brotli/"
-         
           
       - name: Clone ngx_brotli module source (on cache hit)
         if: steps.arbitrate.outputs.IS_WINNER == 'true' && steps.cache_brotli.outputs.cache-hit == 'true'
@@ -743,9 +742,11 @@ jobs:
           mv ngx_brotli/deps/brotli/installed /tmp/brotli_installed
           rm -rf ngx_brotli
           git clone --depth 1 https://github.com/google/ngx_brotli.git
-          mkdir -p ngx_brotli/deps/brotli
+          mkdir -p ngx_brotli/deps/brotli/c
           mv /tmp/brotli_installed ngx_brotli/deps/brotli/installed
+          ln -sfn "${{ github.workspace }}/ngx_brotli/deps/brotli/installed/include" ngx_brotli/deps/brotli/c/include
 
+      
       
       #- name: zlib-cf
         #run: |
