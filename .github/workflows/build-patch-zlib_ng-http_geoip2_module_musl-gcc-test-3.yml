@@ -573,13 +573,13 @@ jobs:
           path: zlib-ng/installed
           key: musl-zlib-ng-${{ steps.fetch_commits.outputs.zlib_ng }}-${{ env.OPTIMIZED_MARCH }}-${{ env.OPTIMIZED_FLAGS }}
 
-      #- name: Cache zstd
-        #id: cache_zstd
-        #if: steps.arbitrate.outputs.IS_WINNER == 'true'
-        #uses: actions/cache@v5
-        #with:
-          #path: zstd/installed
-          #key: musl-zstd-${{ steps.fetch_commits.outputs.zstd }}-${{ env.OPTIMIZED_MARCH }}-${{ env.OPTIMIZED_FLAGS }}
+      - name: Cache zstd
+        id: cache_zstd
+        if: steps.arbitrate.outputs.IS_WINNER == 'true'
+        uses: actions/cache@v5
+        with:
+          path: zstd/installed
+          key: musl-zstd-${{ steps.fetch_commits.outputs.zstd }}-${{ env.OPTIMIZED_MARCH }}-${{ env.OPTIMIZED_FLAGS }}
 
       - name: Cache PCRE2
         id: cache_pcre2
@@ -1044,9 +1044,11 @@ jobs:
           # 如果提前注入为 yes，它会直接跳过运行测试程序的步骤，认为该特征完全可用，从而完美闭环。
           #export ngx_res_ZStandard_static_library=yes
           #export ngx_res_ZStandard_dynamic_library=yes
-          
-          # 让 zstd-nginx-module 探测静态库时带上 -lpthread，避免静态链接探测失败
+                    
+          # 让 zstd-nginx-module 只做静态库链接检查，跳过运行测试，并补齐 -lpthread
+          sed -i 's/ngx_feature_run=yes/ngx_feature_run=no/g' ../zstd-nginx-module/config
           sed -i 's/-lzstd/-lzstd -lpthread/g' ../zstd-nginx-module/config
+
           
           ./auto/configure \
             --with-cc=musl-gcc \
