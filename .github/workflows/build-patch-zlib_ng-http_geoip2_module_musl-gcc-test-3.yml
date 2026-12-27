@@ -827,22 +827,23 @@ jobs:
           #   CFLAGS="${{ env.OPTIMIZED_FLAGS }} -march=${{ env.OPTIMIZED_MARCH }} -fPIC"
              
           
-          # 修改后的 实现多线程
-          make -j"$(nproc)" \
+          
+          # 仅编译静态库 libzstd.a，跳过动态库编译
+          make -j"$(nproc)" -C lib libzstd.a \
              CC=musl-gcc \
-             BUILD_SHARED=no \
              CFLAGS="${{ env.OPTIMIZED_FLAGS }} -march=${{ env.OPTIMIZED_MARCH }} -fPIC"
 
-          
-          # 3. 【核心修复点】进入核心库子目录进行精准提纯安装：
-          #    - 顶级 Makefile 不支持静态安装目标，必须进入 lib/ 目录
-          #    - 显式传递 BUILD_SHARED=no，make 会智能跳过动态库，仅提纯提取静态组件
+          # 显式安装静态库和头文件
           cd lib
-          make install \
-             PREFIX=$(pwd)/../installed \
-             BUILD_SHARED=no
+          make install-static install-includes \
+             PREFIX=$(pwd)/../installed
           cd ../..
-          
+
+          # 强校验：确保 libzstd.a 和 zstd.h 确实存在，否则直接报错中断（避免污染缓存）
+          test -s "${{ github.workspace }}/zstd/installed/lib/libzstd.a"
+          test -s "${{ github.workspace }}/zstd/installed/include/zstd.h"
+
+                          
           # ================= 最终核对与环境变量导出 =================
           echo "✅ === 检查最终生成的干净挂挂载点目录结构 ==="
           echo "📂 静态库列表："
@@ -850,6 +851,38 @@ jobs:
           echo "📂 头文件列表："
           ls -lh "${{ github.workspace }}/zstd/installed/include"
        
+      - name: zstd [Static build & install with musl-gcc]
+        if: steps.arbitrate.outputs.IS_WINNER == 'true' && steps.cache_zstd.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com
+          cd zstd
+
+          echo "zstd_Commit_ID=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "✅ zstd_Commit_ID: $(git rev-parse HEAD) "
+          
+          make clean
+          
+          # 仅编译静态库 libzstd.a，跳过动态库编译
+          make -j"$(nproc)" -C lib libzstd.a \
+             CC=musl-gcc \
+             CFLAGS="${{ env.OPTIMIZED_FLAGS }} -march=${{ env.OPTIMIZED_MARCH }} -fPIC"
+
+          # 显式安装静态库和头文件
+          cd lib
+          make install-static install-includes \
+             PREFIX=$(pwd)/../installed
+          cd ../..
+
+          # 强校验：确保 libzstd.a 和 zstd.h 确实存在，否则直接报错中断（避免污染缓存）
+          test -s "${{ github.workspace }}/zstd/installed/lib/libzstd.a"
+          test -s "${{ github.workspace }}/zstd/installed/include/zstd.h"
+
+          echo "✅ === 检查最终生成的干净挂载点目录结构 ==="
+          ls -lh "${{ github.workspace }}/zstd/installed/lib"
+          ls -lh "${{ github.workspace }}/zstd/installed/include"
+
+      
+      
       - name: zstd-nginx-module
         env:
           CC: musl-gcc
