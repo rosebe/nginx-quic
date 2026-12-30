@@ -1,6 +1,8 @@
 ## nginx-quic
 [![build nginx_quic_Compiler-GCC](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_Compiler-GCC_test-2.yml/badge.svg)](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_Compiler-GCC_test-2.yml)
 [![build nginx_quic_musl-gcc](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_musl-gcc-test-2.yml/badge.svg)](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_musl-gcc-test-2.yml)
+[![build nginx_quic_musl-gcc](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_musl-gcc-test-3.yml/badge.svg)](https://github.com/rosebe/nginx-quic/actions/workflows/build-patch-zlib_ng-http_geoip2_module_musl-gcc-test-3.yml)
+
 
 使用GitHub Action编译nginx-quic，基于最新源码 :<br>
 (https://github.com/nginx)<br>
